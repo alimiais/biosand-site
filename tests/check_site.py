@@ -120,7 +120,7 @@ def main() -> int:
         for external in re.findall(r"https?://[^\"'\s]+", text):
             if external.startswith("https://schema.org"):
                 continue
-            if external == "https://alimiais.github.io/biosand-site/assets/img/og-cover-v4.jpg":
+            if external == "https://alimiais.github.io/biosand-site/assets/img/og-cover-v5.jpg":
                 continue
             raise AssertionError(f"Unexpected external URL {external} in {path.relative_to(DIST)}")
 
@@ -219,7 +219,7 @@ def main() -> int:
         raise AssertionError("Home hero should use the virtual headquarters photograph")
     if "تصور معماري" not in home:
         raise AssertionError("Home should label the headquarters image as an architectural concept")
-    og = "https://alimiais.github.io/biosand-site/assets/img/og-cover-v4.jpg"
+    og = "https://alimiais.github.io/biosand-site/assets/img/og-cover-v5.jpg"
     og_alt = "BioSAND — Genomics and Medical AI precision diagnostics interface on a clinician"
     for path in content_pages:
         text = pages[path][1]
@@ -233,10 +233,10 @@ def main() -> int:
             raise AssertionError(f"Missing the large Twitter card on {path.relative_to(DIST)}")
         if 'name="twitter:image"' not in text or og not in text:
             raise AssertionError(f"Missing the Twitter image on {path.relative_to(DIST)}")
-    cover = DIST / "assets" / "img" / "og-cover-v4.jpg"
+    cover = DIST / "assets" / "img" / "og-cover-v5.jpg"
     width, height = jpeg_size(cover)
     if (width, height) != (1200, 630):
-        raise AssertionError(f"og-cover-v4.jpg is {width}x{height}, expected 1200x630")
+        raise AssertionError(f"og-cover-v5.jpg is {width}x{height}, expected 1200x630")
     css = (DIST / "assets" / "css" / "site.css").read_text(encoding="utf-8")
     for banned in ("#04161a", "#2ee6b6", "#52d6ff", "#e6bb6a", "#13b894", "#0d3b3a"):
         if banned in css.lower():

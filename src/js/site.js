@@ -610,6 +610,7 @@
         autoplay: false,
         path: box.getAttribute("data-src")
       });
+      anim.setSpeed(0.6);
       anim.addEventListener("DOMLoaded", function () {
         box.classList.add("is-ready");
         sync();

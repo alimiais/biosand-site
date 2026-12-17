@@ -120,7 +120,7 @@ def main() -> int:
         for external in re.findall(r"https?://[^\"'\s]+", text):
             if external.startswith("https://schema.org"):
                 continue
-            if external == "https://alimiais.github.io/biosand-site/assets/img/og-cover-v2.jpg":
+            if external == "https://alimiais.github.io/biosand-site/assets/img/og-cover-v3.jpg":
                 continue
             raise AssertionError(f"Unexpected external URL {external} in {path.relative_to(DIST)}")
 
@@ -219,17 +219,24 @@ def main() -> int:
         raise AssertionError("Home hero should use the virtual headquarters photograph")
     if "تصور معماري" not in home:
         raise AssertionError("Home should label the headquarters image as an architectural concept")
-    og = "https://alimiais.github.io/biosand-site/assets/img/og-cover-v2.jpg"
+    og = "https://alimiais.github.io/biosand-site/assets/img/og-cover-v3.jpg"
+    og_alt = "BioSAND — Genomics and Medical AI precision diagnostics interface on a clinician"
     for path in content_pages:
         text = pages[path][1]
         if og not in text or 'property="og:image:width" content="1200"' not in text:
             raise AssertionError(f"Missing the social preview image on {path.relative_to(DIST)}")
+        if "og-cover-v2.jpg" in text:
+            raise AssertionError(f"Stale social preview image on {path.relative_to(DIST)}")
+        if og_alt not in text or 'property="og:image:alt"' not in text:
+            raise AssertionError(f"Missing the social preview alt on {path.relative_to(DIST)}")
         if 'name="twitter:card" content="summary_large_image"' not in text:
             raise AssertionError(f"Missing the large Twitter card on {path.relative_to(DIST)}")
-    cover = DIST / "assets" / "img" / "og-cover-v2.jpg"
+        if 'name="twitter:image"' not in text or og not in text:
+            raise AssertionError(f"Missing the Twitter image on {path.relative_to(DIST)}")
+    cover = DIST / "assets" / "img" / "og-cover-v3.jpg"
     width, height = jpeg_size(cover)
     if (width, height) != (1200, 630):
-        raise AssertionError(f"og-cover-v2.jpg is {width}x{height}, expected 1200x630")
+        raise AssertionError(f"og-cover-v3.jpg is {width}x{height}, expected 1200x630")
     css = (DIST / "assets" / "css" / "site.css").read_text(encoding="utf-8")
     for banned in ("#04161a", "#2ee6b6", "#52d6ff", "#e6bb6a", "#13b894", "#0d3b3a"):
         if banned in css.lower():
@@ -241,6 +248,18 @@ def main() -> int:
         raise AssertionError("Scroll reveal still hides content at opacity 0")
     if "logos/biosand-dark.webp" not in home or "logos/biosand-light.webp" not in home:
         raise AssertionError("Home is missing an official BioSAND lockup")
+    if 'class="lang-icon"' not in home or 'stroke="currentColor"' not in home:
+        raise AssertionError("Language toggle is missing the globe icon")
+    if ">English</span>" not in home:
+        raise AssertionError("Arabic pages should label the globe English")
+    en_home = (DIST / "en" / "index.html").read_text(encoding="utf-8")
+    if ">العربية</span>" not in en_home:
+        raise AssertionError("English pages should label the globe العربية")
+    if 'class="scroll-progress"' not in home or "data-chain" not in home:
+        raise AssertionError("Home is missing the scroll progress or the division chain")
+    nav_rule = css.split(".nav {", 1)[1].split("}", 1)[0]
+    if "background: #fff;" not in nav_rule or "backdrop-filter" in nav_rule:
+        raise AssertionError("Mobile menu panel should be solid white")
     if "logos/gensand-dark.webp" not in gensand_html or "logos/gensand-light.webp" not in gensand_html:
         raise AssertionError("GenSAND page is missing its lockup")
     about = (DIST / "about" / "index.html").read_text(encoding="utf-8")

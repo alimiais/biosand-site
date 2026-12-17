@@ -2291,6 +2291,11 @@ body.nav-open .nav-backdrop {
     -webkit-backdrop-filter: blur(18px);
   }
 
+  /* Keep menu button on the drawer's side (right in AR, left in EN) and shift the logo across. */
+  .header-bar { flex-direction: row-reverse; }
+  .header-end { margin-inline-start: 0; margin-inline-end: auto; }
+  .header-tools { flex-direction: row-reverse; }
+
   .nav {
     position: fixed;
     top: 0;

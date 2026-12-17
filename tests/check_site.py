@@ -260,6 +260,11 @@ def main() -> int:
     nav_rule = css.split(".nav {", 1)[1].split("}", 1)[0]
     if "background: #fff;" not in nav_rule or "backdrop-filter" in nav_rule:
         raise AssertionError("Mobile menu panel should be solid white")
+    header_rule = css.split(".site-header {", 1)[1].split("}", 1)[0]
+    if "background-color: transparent" not in header_rule or "border-bottom: 0" not in header_rule:
+        raise AssertionError("Header should be transparent and borderless at the top")
+    if "rgba(255, 255, 255, 0.72)" not in css or "blur(18px)" not in css or ".site-header.is-scrolled" not in css:
+        raise AssertionError("Scrolled header should become frosted glass")
     if "logos/gensand-dark.webp" not in gensand_html or "logos/gensand-light.webp" not in gensand_html:
         raise AssertionError("GenSAND page is missing its lockup")
     about = (DIST / "about" / "index.html").read_text(encoding="utf-8")

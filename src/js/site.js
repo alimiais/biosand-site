@@ -85,6 +85,7 @@
 (function () {
   var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   var progress = document.querySelector(".scroll-progress");
+  var header = document.querySelector(".site-header");
   var heroImg = document.querySelector(".hero-frame img");
   var scrollTick = false;
 
@@ -94,6 +95,7 @@
     var max = document.documentElement.scrollHeight - window.innerHeight;
     var amount = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
     if (progress) progress.style.setProperty("--scroll", amount.toFixed(4));
+    if (header) header.classList.toggle("is-scrolled", y > 8);
     if (!heroImg) return;
     if (motionQuery.matches) {
       heroImg.style.translate = "0 0";

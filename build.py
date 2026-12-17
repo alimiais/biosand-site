@@ -702,7 +702,7 @@ def head(page: dict, lang: str, from_dir: str, directory: str) -> str:
     ar_href = alternate_url(from_dir, config.SITE_ORIGIN, page_dir("ar", page["path"]))
     en_href = alternate_url(from_dir, config.SITE_ORIGIN, page_dir("en", page["path"]))
     # Social apps need an absolute image. This is the GitHub Pages file, not a second site.
-    og_image = "https://alimiais.github.io/biosand-site/assets/img/og-cover-v3.jpg"
+    og_image = "https://alimiais.github.io/biosand-site/assets/img/og-cover-v4.jpg"
     if config.SITE_ORIGIN:
         canonical = public_url(config.SITE_ORIGIN, directory)
     locale = "ar_SA" if lang == "ar" else "en_US"

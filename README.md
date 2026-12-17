@@ -38,9 +38,9 @@ Do not invent an email, phone number, street address, commercial-registration nu
 
 Layout and colour are in [`src/css/site.css`](src/css/site.css). Behaviour for the menu and the contact form is in [`src/js/site.js`](src/js/site.js).
 
-Brand colours, used as these exact hex values: Cloud White `#F7F6FF`, Spirit Mist `#EEEDFE`, Ruh Purple `#A89CFF`, Riyadh Gold `#C9A84C`, Soul Deep `#1C1C3A`, and `#7A7A9A` for rules and borders. The wordmark is the text “BioSAND”. Headings use Noto Kufi Arabic, body text uses Noto Sans Arabic, and Latin letters and Western digits use Plus Jakarta Sans. The files are self-hosted under the SIL Open Font License (`src/fonts/OFL.txt`, `src/fonts/OFL-Noto-Jakarta.txt`). Digits on the site are Western 0–9.
+Brand colours, used as these exact hex values: Cloud White `#F7F6FF`, Spirit Mist `#EEEDFE`, Ruh Purple `#A89CFF`, Riyadh Gold `#C9A84C`, Soul Deep `#1C1C3A`, and `#7A7A9A` for rules and borders. The navbar, footer, and division marks use the official lockups. Headings use Noto Kufi Arabic, body text uses Noto Sans Arabic, and Latin letters and Western digits use Plus Jakarta Sans. The files are self-hosted under the SIL Open Font License (`src/fonts/OFL.txt`, `src/fonts/OFL-Noto-Jakarta.txt`). Digits on the site are Western 0–9.
 
-Photographs in `src/img/` are illustrative. They are not premises, staff, or a working plant. The home hero uses `helix`, and GenSAND uses `lab`, with the same illustrative caption as the other photographs. Link previews use `src/img/og-cover.jpg` (1200×630).
+Photographs in `src/img/` are illustrative concepts. They are not premises, staff, or a working plant. The home hero uses `hq` (an architectural concept of a building, labeled as such). GenSAND uses `lab`, AiSAND uses `imaging`, and ProSAND uses `proteins`. The About page also shows `riyadh`. Link previews use `src/img/og-cover-v2.jpg` (1200×630). Official lockups live in `src/img/logos/` as WebP with a PNG fallback.
 
 ## Build
 

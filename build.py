@@ -123,6 +123,33 @@ def picture(from_dir: str, name: str, alt: str, eager: bool = False) -> str:
     )
 
 
+LOGO_DIR = SRC / "img" / "logos"
+DIVISION_MARK = {
+    "gensand": "GenSAND",
+    "aisand": "AiSAND",
+    "prosand": "ProSAND",
+}
+
+
+def png_size(path: Path) -> tuple[int, int]:
+    data = path.read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError(f"Not a PNG: {path}")
+    return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+
+
+def logo_picture(from_dir: str, stem: str, alt: str, class_name: str) -> str:
+    """WebP with a PNG fallback. Height is set in CSS so the mark is never stretched."""
+    width, height = png_size(LOGO_DIR / f"{stem}.png")
+    prefix = asset(from_dir, "assets/img/logos/")
+    return (
+        f'<picture class="{class_name}">'
+        f'<source srcset="{prefix}{stem}.webp" type="image/webp">'
+        f'<img src="{prefix}{stem}.png" alt="{esc(alt)}" width="{width}" height="{height}">'
+        "</picture>"
+    )
+
+
 def figure(from_dir: str, name: str, alt: str, caption: str, lang: str, eager: bool = False) -> str:
     portrait = " portrait" if IMAGES[name]["portrait"] else ""
     return (
@@ -133,34 +160,45 @@ def figure(from_dir: str, name: str, alt: str, caption: str, lang: str, eager: b
     )
 
 
-def render_block(block: dict, lang: str, from_dir: str) -> str:
+def render_block(block: dict, lang: str, from_dir: str, page_id: str = "") -> str:
     kind = block["type"]
     tone = block.get("tone", "")
 
     if kind == "hero":
         primary = href_to(from_dir, lang, block["primary"][0])
         secondary = href_to(from_dir, lang, block["secondary"][0])
-        chips = ""
-        if block.get("chips"):
-            items = "".join(f"<li>{rich(chip, lang)}</li>" for chip in block["chips"])
-            label = "أقسام BioSAND" if lang == "ar" else "BioSAND divisions"
-            chips = f'<ul class="hero-chips" aria-label="{esc(label)}">{items}</ul>'
         photo = picture(from_dir, block["image"], block["alt"], eager=True)
+        concept = ""
+        if block.get("concept"):
+            concept = f'<p class="concept-tag">{rich(block["concept"], lang)}</p>'
+        chips = block.get("chips") or []
+        chain = '<span dir="ltr">' + " · ".join(f"<bdi>{esc(chip)}</bdi>" for chip in chips[:3]) + "</span>"
+        data_line = rich(chips[3], lang) if len(chips) > 3 else ""
+        if lang == "ar":
+            chain_k, data_k = "سلسلة واحدة", "سيادة البيانات"
+            law_title = rich("نظام حماية البيانات الشخصية", lang)
+        else:
+            chain_k, data_k = "One chain", "Data sovereignty"
+            law_title = rich("Personal Data Protection Law", lang)
+        label = "أقسام BioSAND" if lang == "ar" else "BioSAND divisions"
+        floaters = f"""<ul class="floaters" aria-label="{esc(label)}">
+        <li class="floater floater-chain"><p class="floater-kicker">{rich(chain_k, lang)}</p><p class="floater-title">{chain}</p></li>
+        <li class="floater floater-data"><p class="floater-kicker">{rich(data_k, lang)}</p><p class="floater-title">{data_line}</p></li>
+        <li class="floater floater-law"><p class="floater-kicker"><bdi>PDPL</bdi></p><p class="floater-title">{law_title}</p></li>
+      </ul>"""
         return f"""<section class="hero">
-  <div class="wrap hero-showcase">
-    <div class="hero-copy">
-      <p class="kicker">{rich(block["kicker"], lang)}</p>
-      <h1>{rich(block["title"], lang)}</h1>
-      <p class="lede">{rich(block["lede"], lang)}</p>
-      <div class="actions">
-        <a class="btn btn-gold" href="{primary}">{rich(block["primary"][1], lang)}</a>
-        <a class="btn btn-ghost" href="{secondary}">{rich(block["secondary"][1], lang)}</a>
-      </div>
+  <div class="wrap hero-center">
+    <p class="kicker">{rich(block["kicker"], lang)}</p>
+    <h1>{rich(block["title"], lang)}</h1>
+    <p class="lede">{rich(block["lede"], lang)}</p>
+    <div class="actions">
+      <a class="btn btn-soul" href="{primary}">{rich(block["primary"][1], lang)}</a>
+      <a class="btn btn-line" href="{secondary}">{rich(block["secondary"][1], lang)}</a>
     </div>
     <figure class="hero-figure">
-      <div class="hero-visual">
-        <div class="frame">{photo}</div>
-        {chips}
+      <div class="hero-frame-wrap">
+        <div class="hero-frame">{photo}{concept}</div>
+        {floaters}
       </div>
       <figcaption class="caption">{rich(block["caption"], lang)}</figcaption>
     </figure>
@@ -186,11 +224,17 @@ def render_block(block: dict, lang: str, from_dir: str) -> str:
             if item.get("image"):
                 photo_class = " has-photo"
                 photo = f'<div class="card-photo">{picture(from_dir, item["image"], item["alt"])}</div>'
+            mark = ""
+            if item.get("href") in DIVISION_MARK:
+                mark = logo_picture(from_dir, f'{item["href"]}-dark', DIVISION_MARK[item["href"]], "card-logo")
             cards.append(
                 f"""<a class="card{photo_class}" href="{href_to(from_dir, lang, item["href"])}">
         {photo}
         <div class="card-body">
+        <div class="card-brand">
         <p class="index" lang="en">{esc(item["index"])}</p>
+        {mark}
+        </div>
         <h3>{rich(item["title"], lang)}</h3>
         <p class="card-kicker">{rich(item["kicker"], lang)}</p>
         <p>{rich(item["text"], lang)}</p>
@@ -209,7 +253,10 @@ def render_block(block: dict, lang: str, from_dir: str) -> str:
 </section>"""
 
     if kind == "principles":
+        if page_id == "commitments":
+            tone = "soul-showcase"
         title = f"<h2>{rich(block['title'], lang)}</h2>" if block.get("title") else ""
+        mark = logo_picture(from_dir, "biosand-light", "BioSAND", "band-logo") if page_id == "commitments" else ""
         intro = f"<p class=\"lede\">{rich(block['intro'], lang)}</p>" if block.get("intro") else ""
         items = []
         for index, item in enumerate(block["items"], start=1):
@@ -225,6 +272,7 @@ def render_block(block: dict, lang: str, from_dir: str) -> str:
         cols = " cols-3" if block.get("columns") else ""
         return f"""<section class="section {tone}">
   <div class="wrap">
+    {mark}
     {title}
     {intro}
     <ol class="principles{cols}">
@@ -312,9 +360,13 @@ def render_block(block: dict, lang: str, from_dir: str) -> str:
     if kind == "note":
         light = " light" if tone == "mist" else ""
         title = f"<h2>{rich(block['title'], lang)}</h2>" if block.get("title") else ""
+        mark = ""
+        if not light and page_id in DIVISION_MARK:
+            mark = logo_picture(from_dir, f"{page_id}-light", DIVISION_MARK[page_id], "accent-logo")
         return f"""<section class="section">
   <div class="wrap">
     <aside class="note{light}">
+      {mark}
       {title}
       {paragraphs(block["paragraphs"], lang)}
     </aside>
@@ -328,8 +380,14 @@ def render_block(block: dict, lang: str, from_dir: str) -> str:
         cta = ""
         if block.get("href"):
             cta = f'<div class="actions"><a class="{button}" href="{href_to(from_dir, lang, block["href"])}">{rich(block["cta"], lang)}</a></div>'
+        mark = ""
+        shell = "wrap"
+        if tone != "mist":
+            mark = logo_picture(from_dir, "biosand-light", "BioSAND", "band-logo")
+            shell = "wrap executive"
         return f"""<section class="{classes}">
-  <div class="wrap">
+  <div class="{shell}">
+    {mark}
     {kicker}
     <h2>{rich(block["title"], lang)}</h2>
     {paragraphs(block["paragraphs"], lang)}
@@ -447,19 +505,43 @@ def subnav(page: dict, lang: str, from_dir: str) -> str:
     return f'<nav class="subnav" aria-label="{esc(label)}">{"".join(links)}</nav>'
 
 
+def flagship_figure(copy: dict, lang: str, from_dir: str) -> str:
+    name = copy.get("flagship_image")
+    if not name:
+        return ""
+    tag = ""
+    if copy.get("flagship_concept"):
+        tag = f'<p class="concept-tag">{rich(copy["flagship_concept"], lang)}</p>'
+    return f"""<figure class="flagship">
+  <div class="hero-frame">{picture(from_dir, name, copy["flagship_alt"], eager=True)}{tag}</div>
+  <figcaption class="caption">{rich(copy["flagship_caption"], lang)}</figcaption>
+</figure>"""
+
+
 def page_head(page: dict, lang: str, from_dir: str) -> str:
     copy = page[lang]
     if not copy.get("heading"):
         return ""
     status = f'<p class="status">{rich(copy["status"], lang)}</p>' if copy.get("status") else ""
-    return f"""<header class="page-head">
+    mark = ""
+    hero = ""
+    intro = "page-intro"
+    if page["id"] in DIVISION_MARK:
+        mark = logo_picture(from_dir, f'{page["id"]}-dark', DIVISION_MARK[page["id"]], "division-logo")
+        hero = " division-hero"
+        intro = "page-intro glass"
+    return f"""<header class="page-head{hero}">
   <div class="wrap">
     {crumbs(page, lang, from_dir)}
-    <p class="page-kicker">{rich(copy["kicker"], lang)}</p>
-    {status}
-    <h1>{rich(copy["heading"], lang)}</h1>
-    <p class="lede">{rich(copy["lede"], lang)}</p>
-    {subnav(page, lang, from_dir)}
+    <div class="{intro}">
+      {mark}
+      <p class="page-kicker">{rich(copy["kicker"], lang)}</p>
+      {status}
+      <h1>{rich(copy["heading"], lang)}</h1>
+      <p class="lede">{rich(copy["lede"], lang)}</p>
+      {subnav(page, lang, from_dir)}
+    </div>
+    {flagship_figure(copy, lang, from_dir)}
   </div>
 </header>"""
 
@@ -479,7 +561,7 @@ def header(page: dict, lang: str, from_dir: str) -> str:
     return f"""<a class="skip" href="#main">{esc(ui["skip"])}</a>
 <header class="site-header">
   <div class="wrap header-bar">
-    <a class="wordmark" href="{home}" lang="en" dir="ltr">Bio<em>SAND</em></a>
+    <a class="brand" href="{home}">{logo_picture(from_dir, "biosand-dark", "BioSAND", "brand-logo")}</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-open="{esc(ui["menu_open"])}" data-close="{esc(ui["menu_close"])}">
       <span class="bars" aria-hidden="true"></span>
       <span class="visually-hidden">{esc(ui["menu_open"])}</span>
@@ -509,7 +591,7 @@ def footer(lang: str, from_dir: str) -> str:
     return f"""<footer class="site-footer">
   <div class="wrap footer-grid">
     <div>
-      <a class="wordmark" href="{href_to(from_dir, lang, "home")}" lang="en" dir="ltr">Bio<em>SAND</em></a>
+      <a class="brand" href="{href_to(from_dir, lang, "home")}">{logo_picture(from_dir, "biosand-light", "BioSAND", "footer-logo")}</a>
       <p>{rich(ui["blurb"], lang)}</p>
       <p>{rich(ui["city"], lang)}</p>
     </div>
@@ -567,15 +649,15 @@ def head(page: dict, lang: str, from_dir: str, directory: str) -> str:
     ar_href = alternate_url(from_dir, config.SITE_ORIGIN, page_dir("ar", page["path"]))
     en_href = alternate_url(from_dir, config.SITE_ORIGIN, page_dir("en", page["path"]))
     # Social apps need an absolute image. This is the GitHub Pages file, not a second site.
-    og_image = "https://alimiais.github.io/biosand-site/assets/img/og-cover.jpg"
+    og_image = "https://alimiais.github.io/biosand-site/assets/img/og-cover-v2.jpg"
     if config.SITE_ORIGIN:
         canonical = public_url(config.SITE_ORIGIN, directory)
     locale = "ar_SA" if lang == "ar" else "en_US"
     alt_locale = "en_US" if lang == "ar" else "ar_SA"
     og_alt = (
-        "BioSAND. حلزون حمض نووي بلوري في مختبر مضيء. صورة تعبيرية، ليست مقراً للشركة."
+        "BioSAND. تصور معماري لمبنى الشركة. ليس مقراً قائماً."
         if lang == "ar"
-        else "BioSAND. A crystal DNA helix in a bright laboratory. Illustrative image, not company premises."
+        else "BioSAND. An architectural concept of the building. Not an existing headquarters."
     )
     font_names = ["noto-kufi-arabic.woff2", "noto-sans-arabic.woff2", "plus-jakarta-sans.woff2"] if lang == "ar" else ["plus-jakarta-sans.woff2", "noto-sans-arabic.woff2"]
     font_links = "\n".join(
@@ -624,7 +706,7 @@ def head(page: dict, lang: str, from_dir: str, directory: str) -> str:
 def render_page(page: dict, lang: str) -> str:
     directory = page_dir(lang, page["path"])
     direction = "rtl" if lang == "ar" else "ltr"
-    blocks = "\n".join(render_block(block, lang, directory) for block in page[lang]["blocks"])
+    blocks = "\n".join(render_block(block, lang, directory, page["id"]) for block in page[lang]["blocks"])
     js = asset(directory, "assets/js/site.js")
     return f"""<!DOCTYPE html>
 <html lang="{lang}" dir="{direction}">
@@ -647,25 +729,12 @@ def render_page(page: dict, lang: str) -> str:
 
 
 def ambience() -> str:
-    return (
-        '<div class="ambience" aria-hidden="true">'
-        '<span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span>'
-        "</div>"
-    )
+    return ""
 
 
 def reveal_boot() -> str:
-    return """<script>
-(function () {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  document.documentElement.classList.add("motion");
-  window.setTimeout(function () {
-    if (!document.documentElement.hasAttribute("data-reveal")) {
-      document.documentElement.classList.remove("motion");
-    }
-  }, 1600);
-})();
-</script>"""
+    """Content is readable immediately. Nothing may start at opacity 0."""
+    return ""
 
 
 def render_404() -> str:

@@ -2216,7 +2216,7 @@ html[data-theme="dark"] .narrow {
 
 /* ---------------------------------------------------------------------------
    Compact slide-out side drawer (mobile) and the single Dark / Light toggle.
-   The drawer opens from the left in English and from the right in Arabic.
+   The drawer opens from the menu-button side: right in English (LTR) and left in Arabic (RTL).
    --------------------------------------------------------------------------- */
 
 .drawer-logo { display: block; line-height: 0; }
@@ -2296,7 +2296,7 @@ body.nav-open .nav-backdrop {
     top: 0;
     bottom: 0;
     inset-inline: auto;
-    inset-inline-start: 0;
+    inset-inline-end: 0;
     width: 68vw;
     max-width: 280px;
     min-width: 230px;
@@ -2307,20 +2307,20 @@ body.nav-open .nav-backdrop {
     flex-direction: column;
     padding: 0;
     border: 0;
-    border-inline-end: 1px solid rgba(28, 28, 58, 0.08);
+    border-inline-start: 1px solid rgba(28, 28, 58, 0.08);
     border-radius: 0;
     background: #fff;
     box-shadow: 0 0 40px rgba(28, 28, 58, 0.18);
     overflow-y: auto;
     overscroll-behavior: contain;
     visibility: hidden;
-    transform: translateX(-100%);
+    transform: translateX(100%);
     pointer-events: none;
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s step-end;
   }
 
   :lang(ar) .nav,
-  [dir="rtl"] .nav { transform: translateX(100%); }
+  [dir="rtl"] .nav { transform: translateX(-100%); }
 
   .nav.is-open {
     visibility: visible;
@@ -2400,7 +2400,7 @@ body.nav-open .nav-backdrop {
 
   html[data-theme="dark"] .nav {
     background: #13132e;
-    border-inline-end-color: rgba(168, 156, 255, 0.18);
+    border-inline-start-color: rgba(168, 156, 255, 0.18);
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
   }
 

@@ -217,7 +217,9 @@ def render_block(block: dict, lang: str, from_dir: str, page_id: str = "") -> st
     if kind == "cards":
         title = f"<h2>{rich(block['title'], lang)}</h2>" if block.get("title") else ""
         intro = f"<p class=\"lede\">{rich(block['intro'], lang)}</p>" if block.get("intro") else ""
+        chain = [item.get("href") for item in block["items"]] == ["gensand", "aisand", "prosand"]
         cards = []
+        nodes = []
         for item in block["items"]:
             photo = ""
             photo_class = ""
@@ -227,8 +229,23 @@ def render_block(block: dict, lang: str, from_dir: str, page_id: str = "") -> st
             mark = ""
             if item.get("href") in DIVISION_MARK:
                 mark = logo_picture(from_dir, f'{item["href"]}-dark', DIVISION_MARK[item["href"]], "card-logo")
+            classes = f"card{photo_class}"
+            attrs = ""
+            if chain:
+                selected = item["href"] == "gensand"
+                classes += " chain-panel is-on" if selected else " chain-panel"
+                panel_id = f'chain-panel-{item["href"]}'
+                tab_id = f'chain-tab-{item["href"]}'
+                attrs = f' id="{panel_id}" role="tabpanel" aria-labelledby="{tab_id}"'
+                nodes.append(
+                    f'<button class="chain-node{" is-on" if selected else ""}" type="button" role="tab"'
+                    f' id="{tab_id}" aria-selected="{"true" if selected else "false"}" aria-controls="{panel_id}">'
+                    f'<span class="chain-dot" aria-hidden="true"></span>'
+                    f'<span class="chain-name">{rich(item["title"], lang)}</span>'
+                    f"</button>"
+                )
             cards.append(
-                f"""<a class="card{photo_class}" href="{href_to(from_dir, lang, item["href"])}">
+                f"""<a class="{classes}"{attrs} href="{href_to(from_dir, lang, item["href"])}">
         {photo}
         <div class="card-body">
         <div class="card-brand">
@@ -242,13 +259,27 @@ def render_block(block: dict, lang: str, from_dir: str, page_id: str = "") -> st
         </div>
       </a>"""
             )
+        if chain:
+            rail = block.get("title") or " · ".join(item["title"] for item in block["items"])
+            grid = f"""<div class="chain" data-chain>
+      <div class="chain-rail" role="tablist" aria-label="{esc(rail)}">
+        <span class="chain-flow" aria-hidden="true"></span>
+        {"".join(nodes)}
+      </div>
+      <div class="chain-stage">
+        {"".join(cards)}
+      </div>
+      <noscript><style>.chain-panel{{display:flex !important;width:auto !important;margin-inline:0 !important}}@media (min-width:1040px){{.chain-stage{{grid-template-columns:repeat(3,1fr) !important}}}}</style></noscript>
+    </div>"""
+        else:
+            grid = f"""<div class="cards cols-3">
+      {"".join(cards)}
+    </div>"""
         return f"""<section class="section {tone}">
   <div class="wrap">
     {title}
     {intro}
-    <div class="cards cols-3">
-      {"".join(cards)}
-    </div>
+    {grid}
   </div>
 </section>"""
 
@@ -560,17 +591,27 @@ def header(page: dict, lang: str, from_dir: str) -> str:
         links.append(f'<a href="{href_to(from_dir, lang, page_id)}"{current}{section}>{esc(labels[lang])}</a>')
     return f"""<a class="skip" href="#main">{esc(ui["skip"])}</a>
 <header class="site-header">
+  <div class="scroll-progress" aria-hidden="true"></div>
   <div class="wrap header-bar">
     <a class="brand" href="{home}">{logo_picture(from_dir, "biosand-dark", "BioSAND", "brand-logo")}</a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-open="{esc(ui["menu_open"])}" data-close="{esc(ui["menu_close"])}">
-      <span class="bars" aria-hidden="true"></span>
-      <span class="visually-hidden">{esc(ui["menu_open"])}</span>
-    </button>
     <div class="header-end">
       <nav class="nav" id="site-nav" aria-label="{esc("التنقل الرئيسي" if lang == "ar" else "Primary")}">
         {"".join(links)}
       </nav>
-      <a class="lang" href="{rel_url(from_dir, other_dir)}" hreflang="{other}" lang="{ui["lang_code"]}">{esc(ui["lang_label"])}</a>
+      <div class="header-tools">
+        <a class="lang" href="{rel_url(from_dir, other_dir)}" hreflang="{other}" lang="{ui["lang_code"]}">
+          <svg class="lang-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18"></path>
+            <path d="M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9s1.3-6.3 3.9-9z"></path>
+          </svg>
+          <span class="lang-name">{esc(ui["lang_label"])}</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-open="{esc(ui["menu_open"])}" data-close="{esc(ui["menu_close"])}">
+          <span class="bars" aria-hidden="true"></span>
+          <span class="visually-hidden">{esc(ui["menu_open"])}</span>
+        </button>
+      </div>
     </div>
   </div>
 </header>"""
@@ -649,16 +690,12 @@ def head(page: dict, lang: str, from_dir: str, directory: str) -> str:
     ar_href = alternate_url(from_dir, config.SITE_ORIGIN, page_dir("ar", page["path"]))
     en_href = alternate_url(from_dir, config.SITE_ORIGIN, page_dir("en", page["path"]))
     # Social apps need an absolute image. This is the GitHub Pages file, not a second site.
-    og_image = "https://alimiais.github.io/biosand-site/assets/img/og-cover-v2.jpg"
+    og_image = "https://alimiais.github.io/biosand-site/assets/img/og-cover-v3.jpg"
     if config.SITE_ORIGIN:
         canonical = public_url(config.SITE_ORIGIN, directory)
     locale = "ar_SA" if lang == "ar" else "en_US"
     alt_locale = "en_US" if lang == "ar" else "ar_SA"
-    og_alt = (
-        "BioSAND. تصور معماري لمبنى الشركة. ليس مقراً قائماً."
-        if lang == "ar"
-        else "BioSAND. An architectural concept of the building. Not an existing headquarters."
-    )
+    og_alt = "BioSAND — Genomics and Medical AI precision diagnostics interface on a clinician's workstation."
     font_names = ["noto-kufi-arabic.woff2", "noto-sans-arabic.woff2", "plus-jakarta-sans.woff2"] if lang == "ar" else ["plus-jakarta-sans.woff2", "noto-sans-arabic.woff2"]
     font_links = "\n".join(
         f'<link rel="preload" href="{asset(from_dir, "assets/fonts/" + name)}" as="font" type="font/woff2" crossorigin>'

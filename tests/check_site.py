@@ -257,6 +257,17 @@ def main() -> int:
         raise AssertionError("English pages should label the globe العربية")
     if 'class="scroll-progress"' not in home or "data-chain" not in home:
         raise AssertionError("Home is missing the scroll progress or the division chain")
+    if 'data-chain-auto="3000"' not in home or 'data-chain-fill' not in home or 'class="chain-halo"' not in home:
+        raise AssertionError("Home chain is missing the 3-second track or the active halo")
+    if 'class="hero-aurora"' not in home or 'data-motes' not in home:
+        raise AssertionError("Home is missing the living aurora or the mote canvas")
+    if 'data-chain-auto="3000"' not in en_home or 'class="hero-aurora"' not in en_home:
+        raise AssertionError("English home is missing the living chain")
+    for living in ("rgba(168, 156, 255, 0.28)", "rgba(201, 168, 76, 0.22)", "hq-breathe", "gold-beacon", "halo-pulse", "cta-sheen"):
+        if living not in css:
+            raise AssertionError(f"Living motion is missing {living}")
+    if ".chain-panel.is-on" not in css or "opacity: 1 !important" not in css:
+        raise AssertionError("Active division card must stay fully opaque")
     nav_rule = css.split(".nav {", 1)[1].split("}", 1)[0]
     if "background: #fff;" not in nav_rule or "backdrop-filter" in nav_rule:
         raise AssertionError("Mobile menu panel should be solid white")

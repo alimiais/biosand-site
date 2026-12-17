@@ -187,6 +187,12 @@ def render_block(block: dict, lang: str, from_dir: str, page_id: str = "") -> st
         <li class="floater floater-law"><p class="floater-kicker"><bdi>PDPL</bdi></p><p class="floater-title">{law_title}</p></li>
       </ul>"""
         return f"""<section class="hero">
+  <div class="hero-aurora" aria-hidden="true">
+    <span class="aurora aurora-ruh"></span>
+    <span class="aurora aurora-gold"></span>
+    <span class="aurora aurora-ruh aurora-late"></span>
+  </div>
+  <canvas class="motes" data-motes aria-hidden="true"></canvas>
   <div class="wrap hero-center">
     <p class="kicker">{rich(block["kicker"], lang)}</p>
     <h1>{rich(block["title"], lang)}</h1>
@@ -240,7 +246,8 @@ def render_block(block: dict, lang: str, from_dir: str, page_id: str = "") -> st
                 nodes.append(
                     f'<button class="chain-node{" is-on" if selected else ""}" type="button" role="tab"'
                     f' id="{tab_id}" aria-selected="{"true" if selected else "false"}" aria-controls="{panel_id}">'
-                    f'<span class="chain-dot" aria-hidden="true"></span>'
+                    f'<span class="chain-mark" aria-hidden="true"><span class="chain-halo"></span><span class="chain-dot"></span></span>'
+                    f'<span class="chain-index" lang="en">{esc(item["index"])}</span>'
                     f'<span class="chain-name">{rich(item["title"], lang)}</span>'
                     f"</button>"
                 )
@@ -261,15 +268,16 @@ def render_block(block: dict, lang: str, from_dir: str, page_id: str = "") -> st
             )
         if chain:
             rail = block.get("title") or " · ".join(item["title"] for item in block["items"])
-            grid = f"""<div class="chain" data-chain>
-      <div class="chain-rail" role="tablist" aria-label="{esc(rail)}">
-        <span class="chain-flow" aria-hidden="true"></span>
+            auto = ' data-chain-auto="3000"' if page_id == "home" else ""
+            grid = f"""<div class="chain" data-chain{auto}>
+      <div class="chain-rail chain-stepper" role="tablist" aria-label="{esc(rail)}">
+        <span class="chain-track" aria-hidden="true"><span class="chain-fill" data-chain-fill></span></span>
         {"".join(nodes)}
       </div>
       <div class="chain-stage">
         {"".join(cards)}
       </div>
-      <noscript><style>.chain-panel{{display:flex !important;width:auto !important;margin-inline:0 !important}}@media (min-width:1040px){{.chain-stage{{grid-template-columns:repeat(3,1fr) !important}}}}</style></noscript>
+      <noscript><style>.chain-panel{{display:flex !important;width:auto !important;margin-inline:0 !important}}.chain-fill{{width:100% !important}}@media (min-width:1040px){{.chain-stage{{grid-template-columns:repeat(3,1fr) !important}}}}</style></noscript>
     </div>"""
         else:
             grid = f"""<div class="cards cols-3">
@@ -301,7 +309,9 @@ def render_block(block: dict, lang: str, from_dir: str, page_id: str = "") -> st
       </li>"""
             )
         cols = " cols-3" if block.get("columns") else ""
+        canvas = '<canvas class="motes" data-motes aria-hidden="true"></canvas>' if page_id == "commitments" else ""
         return f"""<section class="section {tone}">
+  {canvas}
   <div class="wrap">
     {mark}
     {title}
@@ -416,7 +426,9 @@ def render_block(block: dict, lang: str, from_dir: str, page_id: str = "") -> st
         if tone != "mist":
             mark = logo_picture(from_dir, "biosand-light", "BioSAND", "band-logo")
             shell = "wrap executive"
+        living = "" if tone == "mist" else '<canvas class="motes" data-motes aria-hidden="true"></canvas>'
         return f"""<section class="{classes}">
+  {living}
   <div class="{shell}">
     {mark}
     {kicker}

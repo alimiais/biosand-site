@@ -156,7 +156,7 @@ def logo_picture(from_dir: str, stem: str, alt: str, class_name: str) -> str:
     Logos drawn for light backgrounds (``*-dark``) get a ``*-light`` twin that CSS shows in dark mode,
     so the swap happens before first paint with no script and no flash.
     """
-    if stem.endswith("-dark") and class_name in {"brand-logo", "card-logo", "division-logo"}:
+    if stem.endswith("-dark") and class_name in {"brand-logo", "drawer-logo", "card-logo", "division-logo"}:
         light_stem = stem[: -len("-dark")] + "-light"
         return (
             logo_markup(from_dir, stem, alt, class_name, "logo-for-light")
@@ -610,9 +610,9 @@ def header(page: dict, lang: str, from_dir: str) -> str:
     other_dir = page_dir(other, page["path"])
     home = href_to(from_dir, lang, "home")
     if lang == "ar":
-        theme_group, theme_light, theme_dark = "المظهر", "فاتح", "داكن"
+        theme_light, theme_dark = "فاتح", "داكن"
     else:
-        theme_group, theme_light, theme_dark = "Appearance", "Light", "Dark"
+        theme_light, theme_dark = "Light", "Dark"
     links = []
     for page_id, labels in NAV:
         current = ' aria-current="page"' if page_id == page["id"] else ""
@@ -622,15 +622,23 @@ def header(page: dict, lang: str, from_dir: str) -> str:
         links.append(f'<a href="{href_to(from_dir, lang, page_id)}"{current}{section}>{esc(labels[lang])}</a>')
     return f"""<a class="skip" href="#main">{esc(ui["skip"])}</a>
 <header class="site-header">
+  <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
   <div class="scroll-progress" aria-hidden="true"></div>
   <div class="wrap header-bar">
     <a class="brand" href="{home}">{logo_picture(from_dir, "biosand-dark", "BioSAND", "brand-logo")}</a>
     <div class="header-end">
       <nav class="nav" id="site-nav" aria-label="{esc("التنقل الرئيسي" if lang == "ar" else "Primary")}">
+        <div class="drawer-head">
+          <a class="drawer-brand" href="{home}">{logo_picture(from_dir, "biosand-dark", "BioSAND", "drawer-logo")}</a>
+          <button class="drawer-close" type="button" data-nav-close aria-label="{esc(ui["menu_close"])}">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+        <div class="drawer-links">
         {"".join(links)}
-        <div class="theme-switch" role="group" aria-label="{esc(theme_group)}" data-theme-switch>
-          <button class="theme-option" type="button" data-theme-choice="light" aria-pressed="true"><svg class="theme-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg><span>{esc(theme_light)}</span></button>
-          <button class="theme-option" type="button" data-theme-choice="dark" aria-pressed="false"><svg class="theme-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"></path></svg><span>{esc(theme_dark)}</span></button>
+        </div>
+        <div class="drawer-foot">
+          <button class="theme-toggle" type="button" data-theme-toggle><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"></path></svg><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg><span class="theme-label theme-label-dark">{esc(theme_dark)}</span><span class="theme-label theme-label-light">{esc(theme_light)}</span></button>
         </div>
       </nav>
       <div class="header-tools">

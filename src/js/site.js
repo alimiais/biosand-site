@@ -27,6 +27,24 @@
       if (nav.contains(event.target) || toggle.contains(event.target)) return;
       setOpen(false);
     });
+    var closeButton = nav.querySelector("[data-nav-close]");
+    if (closeButton) {
+      closeButton.addEventListener("click", function () {
+        setOpen(false);
+        toggle.focus();
+      });
+    }
+    var backdrop = document.querySelector("[data-nav-backdrop]");
+    if (backdrop) {
+      backdrop.addEventListener("click", function () {
+        setOpen(false);
+      });
+    }
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest && event.target.closest("a") && nav.classList.contains("is-open")) {
+        setOpen(false);
+      }
+    });
   }
 
   var faded = document.querySelectorAll(".rv");
@@ -527,7 +545,7 @@
 (function () {
   var root = document.documentElement;
   var KEY = "biosand-theme";
-  var buttons = document.querySelectorAll("[data-theme-choice]");
+  var buttons = document.querySelectorAll("[data-theme-toggle]");
   var meta = document.querySelector('meta[name="theme-color"]');
 
   function current() {
@@ -538,8 +556,7 @@
     root.setAttribute("data-theme", theme);
     if (meta) meta.setAttribute("content", theme === "dark" ? "#0D0D22" : "#F7F6FF");
     for (var i = 0; i < buttons.length; i++) {
-      var active = buttons[i].getAttribute("data-theme-choice") === theme;
-      buttons[i].setAttribute("aria-pressed", active ? "true" : "false");
+      buttons[i].setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
     }
   }
 
@@ -547,7 +564,7 @@
 
   for (var i = 0; i < buttons.length; i++) {
     buttons[i].addEventListener("click", function () {
-      var theme = this.getAttribute("data-theme-choice") === "dark" ? "dark" : "light";
+      var theme = current() === "dark" ? "light" : "dark";
       apply(theme);
       try { localStorage.setItem(KEY, theme); } catch (error) {}
     });

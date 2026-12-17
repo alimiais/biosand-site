@@ -1752,70 +1752,22 @@ html.motion .rv.is-in {
 
 .logo-for-dark { display: none; }
 
-.theme-switch {
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 999px;
-  border: 1px solid rgba(28, 28, 58, 0.12);
-  background: linear-gradient(180deg, rgba(238, 237, 254, 0.92), rgba(247, 246, 255, 0.8));
-  box-shadow: inset 0 1px 2px rgba(28, 28, 58, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
 
-.theme-option {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-height: 2.25rem;
-  margin: 0;
-  padding: 0.3rem 0.8rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 0.86rem;
-  line-height: 1.2;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
 
 .theme-icon { display: block; flex: none; width: 16px; height: 16px; }
 
-.theme-option[aria-pressed="true"] {
-  background: #fff;
-  color: var(--soul);
-  border-color: rgba(201, 168, 76, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 12px rgba(28, 28, 58, 0.12), 0 0 0 1px rgba(168, 156, 255, 0.18);
-}
 
-.theme-option[aria-pressed="true"] .theme-icon { color: #a07f2c; }
-.theme-option[data-theme-choice="dark"][aria-pressed="true"] .theme-icon { color: #6f62d6; }
 
 @media (hover: hover) {
-  .theme-option:hover { color: var(--soul); }
 }
 
 /* Mobile: full segmented pill at the foot of the menu drawer. */
 @media (max-width: 959px) {
-  .nav .theme-switch {
-    display: grid;
-    width: 100%;
-    margin-top: 0.7rem;
-    padding: 4px;
-  }
 
-  .nav .theme-option { min-height: 2.75rem; font-size: 0.95rem; }
 }
 
 /* Desktop: the navigation is the menu bar, so a compact pill closes the list. */
 @media (min-width: 960px) {
-  .nav .theme-switch { margin-inline-start: 0.35rem; flex: none; }
-  .nav .theme-option { min-height: 2rem; padding: 0.2rem 0.62rem; font-size: 0.8rem; }
 }
 
 /* ============================== Dark theme ============================== */
@@ -1918,26 +1870,11 @@ html[data-theme="dark"] .nav a { color: var(--text-1); border-top-color: var(--l
 }
 
 /* Theme switch in dark mode */
-html[data-theme="dark"] .theme-switch {
-  border-color: var(--line-strong);
-  background: linear-gradient(180deg, #0d0d22, #141430);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
-}
 
-html[data-theme="dark"] .theme-option { color: var(--text-3); }
 
-html[data-theme="dark"] .theme-option[aria-pressed="true"] {
-  background: linear-gradient(180deg, #2a2a58, #23234b);
-  color: var(--text-1);
-  border-color: rgba(201, 168, 76, 0.6);
-  box-shadow: inset 0 1px 0 rgba(247, 246, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(168, 156, 255, 0.22);
-}
 
-html[data-theme="dark"] .theme-option[aria-pressed="true"] .theme-icon { color: var(--gold); }
-html[data-theme="dark"] .theme-option[data-theme-choice="dark"][aria-pressed="true"] .theme-icon { color: var(--ruh); }
 
 @media (hover: hover) {
-  html[data-theme="dark"] .theme-option:hover { color: var(--text-1); }
 }
 
 /* Hero and page heads */
@@ -2273,7 +2210,253 @@ html[data-theme="dark"] .narrow {
   html[data-theme="dark"] p,
   html[data-theme="dark"] a { color: #1c1c3a !important; }
 
-  .theme-switch { display: none !important; }
   html[data-theme="dark"] .logo-for-light { display: block !important; }
   html[data-theme="dark"] .logo-for-dark { display: none !important; }
 }
+
+/* ---------------------------------------------------------------------------
+   Compact slide-out side drawer (mobile) and the single Dark / Light toggle.
+   The drawer opens from the left in English and from the right in Arabic.
+   --------------------------------------------------------------------------- */
+
+.drawer-logo { display: block; line-height: 0; }
+.drawer-logo img { display: block; width: auto; height: 30px; max-height: 30px; object-fit: contain; }
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.theme-toggle .theme-icon { display: block; flex: none; width: 18px; height: 18px; color: #6f6a9a; }
+.theme-toggle .theme-icon-sun,
+.theme-toggle .theme-label-light { display: none; }
+
+html[data-theme="dark"] .theme-toggle .theme-icon-moon,
+html[data-theme="dark"] .theme-toggle .theme-label-dark { display: none; }
+html[data-theme="dark"] .theme-toggle .theme-icon-sun { display: block; color: var(--gold); }
+html[data-theme="dark"] .theme-toggle .theme-label-light { display: inline; }
+html[data-theme="dark"] .theme-toggle { color: var(--text-2); }
+
+.nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(13, 13, 34, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s step-end;
+}
+
+body.nav-open .nav-backdrop {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s ease, visibility 0s linear;
+}
+
+@media (max-width: 959px) {
+  /* The header's backdrop-filter would otherwise trap position: fixed children. */
+  .site-header,
+  .site-header.is-scrolled {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+    transition: backdrop-filter 0.4s ease, -webkit-backdrop-filter 0.4s ease;
+  }
+
+  .site-header.is-scrolled::before {
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .nav {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    inset-inline: auto;
+    inset-inline-start: 0;
+    width: 68vw;
+    max-width: 280px;
+    min-width: 230px;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    border-inline-end: 1px solid rgba(28, 28, 58, 0.08);
+    border-radius: 0;
+    background: #fff;
+    box-shadow: 0 0 40px rgba(28, 28, 58, 0.18);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    visibility: hidden;
+    transform: translateX(-100%);
+    pointer-events: none;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s step-end;
+  }
+
+  :lang(ar) .nav,
+  [dir="rtl"] .nav { transform: translateX(100%); }
+
+  .nav.is-open {
+    visibility: visible;
+    transform: translateX(0);
+    pointer-events: auto;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear;
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex: none;
+    min-height: 60px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(28, 28, 58, 0.08);
+  }
+
+  .drawer-brand { display: flex; align-items: center; text-decoration: none; line-height: 0; }
+
+  .drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid rgba(28, 28, 58, 0.12);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .drawer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px;
+  }
+
+  .nav .drawer-links a {
+    min-height: 0;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--soul);
+    box-shadow: none;
+  }
+
+  .nav .drawer-links a:hover,
+  .nav .drawer-links a:focus-visible { background: #f7f6ff; box-shadow: none; }
+
+  .nav .drawer-links a[aria-current="page"],
+  .nav .drawer-links a.is-section {
+    background: #eeedfe;
+    box-shadow: none;
+  }
+
+  .drawer-foot {
+    flex: none;
+    margin: 6px 16px 0;
+    padding: 12px 0 calc(16px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid rgba(28, 28, 58, 0.08);
+  }
+
+  .drawer-foot .theme-toggle {
+    width: 100%;
+    padding: 10px 8px;
+    border-radius: 10px;
+  }
+
+  html[data-theme="dark"] .nav {
+    background: #13132e;
+    border-inline-end-color: rgba(168, 156, 255, 0.18);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+  }
+
+  html[data-theme="dark"] .drawer-head,
+  html[data-theme="dark"] .drawer-foot { border-color: rgba(168, 156, 255, 0.18); }
+
+  html[data-theme="dark"] .drawer-close {
+    background: #13132e;
+    border-color: rgba(168, 156, 255, 0.28);
+    color: var(--text-2);
+  }
+
+  html[data-theme="dark"] .nav .drawer-links a { color: var(--text-1); }
+
+  html[data-theme="dark"] .nav .drawer-links a:hover,
+  html[data-theme="dark"] .nav .drawer-links a:focus-visible { background: #23234b; }
+
+  html[data-theme="dark"] .nav .drawer-links a[aria-current="page"],
+  html[data-theme="dark"] .nav .drawer-links a.is-section { background: rgba(168, 156, 255, 0.16); }
+}
+
+@media (min-width: 960px) {
+  .drawer-head,
+  .nav-backdrop { display: none; }
+
+  .drawer-links { display: contents; }
+
+  .drawer-foot {
+    display: flex;
+    align-items: center;
+    flex: none;
+    margin-inline-start: 0.25rem;
+    padding-inline-start: 0.9rem;
+    border-inline-start: 1px solid rgba(28, 28, 58, 0.1);
+  }
+
+  .drawer-foot .theme-toggle {
+    min-height: 2.25rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 10px;
+    font-size: 0.86rem;
+  }
+
+  html[data-theme="dark"] .drawer-foot { border-inline-start-color: rgba(168, 156, 255, 0.22); }
+}
+
+@media (hover: hover) {
+  .theme-toggle:hover { color: var(--soul); }
+  html[data-theme="dark"] .theme-toggle:hover { color: var(--text-1); }
+}
+
+@media print {
+  .theme-toggle, .drawer-head, .nav-backdrop { display: none !important; }
+}
+
+/* Keep the dark-mode logo swap working for the drawer mark. */
+.drawer-logo.logo-for-dark { display: none; }
+html[data-theme="dark"] .drawer-logo.logo-for-light { display: none; }
+html[data-theme="dark"] .drawer-logo.logo-for-dark { display: block; }

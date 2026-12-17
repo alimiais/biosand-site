@@ -283,24 +283,30 @@ def main() -> int:
         raise AssertionError("About should show the headquarters concept and the Riyadh skyline")
     # Light / Dark appearance switch inside the navigation menu, dark theme, and logo swap.
     js = (DIST / "assets" / "js" / "site.js").read_text(encoding="utf-8")
-    for needle in ('[data-theme="dark"]', ".theme-switch", '.theme-option[aria-pressed="true"]',
+    for needle in ('[data-theme="dark"]', ".theme-toggle", ".drawer-head", ".nav-backdrop",
                    "rgba(13, 13, 34, 0.78)", "background: #13132e;", ".logo-for-dark { display: none; }",
                    'html[data-theme="dark"] .logo-for-dark { display: block; }'):
         if needle not in css:
             raise AssertionError(f"Theme CSS is missing {needle}")
-    if "biosand-theme" not in js or "data-theme-choice" not in js:
+    if "biosand-theme" not in js or "data-theme-toggle" not in js:
         raise AssertionError("Theme script is missing from site.js")
     for path in content_pages:
         text = pages[path][1]
         lang = "en" if path.relative_to(DIST).parts[0] == "en" else "ar"
         light_label, dark_label = ("Light", "Dark") if lang == "en" else ("فاتح", "داكن")
         nav_html = text.split('id="site-nav"', 1)[1].split("</nav>", 1)[0] if 'id="site-nav"' in text else ""
-        if 'class="theme-switch"' not in nav_html:
-            raise AssertionError(f"Theme switch is not inside the navigation menu on {path.relative_to(DIST)}")
-        if 'data-theme-choice="light"' not in nav_html or 'data-theme-choice="dark"' not in nav_html:
-            raise AssertionError(f"Theme switch options missing on {path.relative_to(DIST)}")
-        if f"<span>{light_label}</span>" not in nav_html or f"<span>{dark_label}</span>" not in nav_html:
-            raise AssertionError(f"Theme switch labels wrong on {path.relative_to(DIST)}")
+        if 'class="theme-toggle"' not in nav_html or 'data-theme-toggle' not in nav_html:
+            raise AssertionError(f"Theme toggle is not inside the navigation menu on {path.relative_to(DIST)}")
+        if nav_html.count("data-theme-toggle") != 1 or 'theme-switch' in text:
+            raise AssertionError(f"Expected one single theme toggle on {path.relative_to(DIST)}")
+        if f'class="theme-label theme-label-light">{light_label}</span>' not in nav_html or f'class="theme-label theme-label-dark">{dark_label}</span>' not in nav_html:
+            raise AssertionError(f"Theme toggle labels wrong on {path.relative_to(DIST)}")
+        if "Dark mode" in nav_html or "Light mode" in nav_html or "الوضع" in nav_html:
+            raise AssertionError(f"Theme toggle must use the short labels only on {path.relative_to(DIST)}")
+        if 'class="drawer-head"' not in nav_html or "data-nav-close" not in nav_html or "drawer-logo" not in nav_html:
+            raise AssertionError(f"Drawer header with logo and close button missing on {path.relative_to(DIST)}")
+        if "data-nav-backdrop" not in text:
+            raise AssertionError(f"Drawer backdrop missing on {path.relative_to(DIST)}")
         head_html = text.split("</head>", 1)[0]
         if "biosand-theme" not in head_html or head_html.index("biosand-theme") > head_html.index('rel="stylesheet"'):
             raise AssertionError(f"Theme boot script must run before the stylesheet on {path.relative_to(DIST)}")

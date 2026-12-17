@@ -71,6 +71,30 @@ def resolve(page: Path, url: str) -> Path | None:
     return target
 
 
+def jpeg_size(path: Path) -> tuple[int, int]:
+    data = path.read_bytes()
+    if data[:2] != b"\xff\xd8":
+        raise AssertionError(f"{path.name} is not a JPEG")
+    index = 2
+    while index < len(data) - 8:
+        if data[index] != 0xFF:
+            index += 1
+            continue
+        marker = data[index + 1]
+        if marker in {0xC0, 0xC1, 0xC2}:
+            height = int.from_bytes(data[index + 5:index + 7], "big")
+            width = int.from_bytes(data[index + 7:index + 9], "big")
+            return width, height
+        if marker in {0xD8, 0xD9}:
+            index += 2
+            continue
+        length = int.from_bytes(data[index + 2:index + 4], "big")
+        if length < 2:
+            break
+        index += 2 + length
+    raise AssertionError(f"Could not read the size of {path.name}")
+
+
 def main() -> int:
     html_files = sorted(DIST.rglob("*.html"))
     if len(html_files) < 21:
@@ -94,8 +118,11 @@ def main() -> int:
             if phrase.lower() in text.lower():
                 raise AssertionError(f"Forbidden phrase {phrase!r} in {path.relative_to(DIST)}")
         for external in re.findall(r"https?://[^\"'\s]+", text):
-            if not external.startswith("https://schema.org"):
-                raise AssertionError(f"Unexpected external URL {external} in {path.relative_to(DIST)}")
+            if external.startswith("https://schema.org"):
+                continue
+            if external == "https://alimiais.github.io/biosand-site/assets/img/og-cover.jpg":
+                continue
+            raise AssertionError(f"Unexpected external URL {external} in {path.relative_to(DIST)}")
 
     content_pages = [path for path in pages if path.name == "index.html"]
     for path, (parser, text) in pages.items():
@@ -185,8 +212,26 @@ def main() -> int:
             raise AssertionError(f"Missing {path.relative_to(DIST)}")
     if "<picture>" not in (DIST / "divisions" / "aisand" / "index.html").read_text(encoding="utf-8"):
         raise AssertionError("AiSAND page should use a photograph")
-    if "<picture>" in gensand.read_text(encoding="utf-8"):
-        raise AssertionError("GenSAND should stay typographic")
+    gensand_html = gensand.read_text(encoding="utf-8")
+    if "lab.webp" not in gensand_html:
+        raise AssertionError("GenSAND should show the laboratory photograph")
+    if "helix.webp" not in home:
+        raise AssertionError("Home hero should use the helix photograph")
+    og = "https://alimiais.github.io/biosand-site/assets/img/og-cover.jpg"
+    for path in content_pages:
+        text = pages[path][1]
+        if og not in text or 'property="og:image:width" content="1200"' not in text:
+            raise AssertionError(f"Missing the social preview image on {path.relative_to(DIST)}")
+        if 'name="twitter:card" content="summary_large_image"' not in text:
+            raise AssertionError(f"Missing the large Twitter card on {path.relative_to(DIST)}")
+    cover = DIST / "assets" / "img" / "og-cover.jpg"
+    width, height = jpeg_size(cover)
+    if (width, height) != (1200, 630):
+        raise AssertionError(f"og-cover.jpg is {width}x{height}, expected 1200x630")
+    css = (DIST / "assets" / "css" / "site.css").read_text(encoding="utf-8")
+    for banned in ("#04161a", "#2ee6b6", "#52d6ff", "#e6bb6a", "#13b894", "#0d3b3a"):
+        if banned in css.lower():
+            raise AssertionError(f"Deck color {banned} leaked into the stylesheet")
     font = DIST / "assets" / "fonts" / "ibm-plex-sans-arabic-400.woff2"
     if font.read_bytes()[:4] != b"wOF2":
         raise AssertionError("Arabic font is not woff2")

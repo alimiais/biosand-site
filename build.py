@@ -126,9 +126,9 @@ def picture(from_dir: str, name: str, alt: str, eager: bool = False) -> str:
 def figure(from_dir: str, name: str, alt: str, caption: str, lang: str, eager: bool = False) -> str:
     portrait = " portrait" if IMAGES[name]["portrait"] else ""
     return (
-        f'<figure class="frame{portrait}">'
-        f"{picture(from_dir, name, alt, eager)}"
-        f"<figcaption>{rich(caption, lang)}</figcaption>"
+        f'<figure class="shot{portrait}">'
+        f'<div class="frame">{picture(from_dir, name, alt, eager)}</div>'
+        f'<figcaption class="caption">{rich(caption, lang)}</figcaption>'
         "</figure>"
     )
 
@@ -140,10 +140,15 @@ def render_block(block: dict, lang: str, from_dir: str) -> str:
     if kind == "hero":
         primary = href_to(from_dir, lang, block["primary"][0])
         secondary = href_to(from_dir, lang, block["secondary"][0])
-        fig = figure(from_dir, block["image"], block["alt"], block["caption"], lang, eager=True)
+        chips = ""
+        if block.get("chips"):
+            items = "".join(f"<li>{rich(chip, lang)}</li>" for chip in block["chips"])
+            label = "أقسام BioSAND" if lang == "ar" else "BioSAND divisions"
+            chips = f'<ul class="hero-chips" aria-label="{esc(label)}">{items}</ul>'
+        photo = picture(from_dir, block["image"], block["alt"], eager=True)
         return f"""<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
+  <div class="wrap hero-showcase">
+    <div class="hero-copy">
       <p class="kicker">{rich(block["kicker"], lang)}</p>
       <h1>{rich(block["title"], lang)}</h1>
       <p class="lede">{rich(block["lede"], lang)}</p>
@@ -152,7 +157,13 @@ def render_block(block: dict, lang: str, from_dir: str) -> str:
         <a class="btn btn-ghost" href="{secondary}">{rich(block["secondary"][1], lang)}</a>
       </div>
     </div>
-    {fig}
+    <figure class="hero-figure">
+      <div class="hero-visual">
+        <div class="frame">{photo}</div>
+        {chips}
+      </div>
+      <figcaption class="caption">{rich(block["caption"], lang)}</figcaption>
+    </figure>
   </div>
 </section>"""
 
@@ -170,13 +181,21 @@ def render_block(block: dict, lang: str, from_dir: str) -> str:
         intro = f"<p class=\"lede\">{rich(block['intro'], lang)}</p>" if block.get("intro") else ""
         cards = []
         for item in block["items"]:
+            photo = ""
+            photo_class = ""
+            if item.get("image"):
+                photo_class = " has-photo"
+                photo = f'<div class="card-photo">{picture(from_dir, item["image"], item["alt"])}</div>'
             cards.append(
-                f"""<a class="card" href="{href_to(from_dir, lang, item["href"])}">
+                f"""<a class="card{photo_class}" href="{href_to(from_dir, lang, item["href"])}">
+        {photo}
+        <div class="card-body">
         <p class="index" lang="en">{esc(item["index"])}</p>
         <h3>{rich(item["title"], lang)}</h3>
         <p class="card-kicker">{rich(item["kicker"], lang)}</p>
         <p>{rich(item["text"], lang)}</p>
         <p class="more">{rich(item["more"], lang)}</p>
+        </div>
       </a>"""
             )
         return f"""<section class="section {tone}">
@@ -547,18 +566,21 @@ def head(page: dict, lang: str, from_dir: str, directory: str) -> str:
     canonical = public_url(config.SITE_ORIGIN, directory)
     ar_href = alternate_url(from_dir, config.SITE_ORIGIN, page_dir("ar", page["path"]))
     en_href = alternate_url(from_dir, config.SITE_ORIGIN, page_dir("en", page["path"]))
-    og_image = asset(from_dir, "assets/img/og.jpg")
+    # Social apps need an absolute image. This is the GitHub Pages file, not a second site.
+    og_image = "https://alimiais.github.io/biosand-site/assets/img/og-cover.jpg"
     if config.SITE_ORIGIN:
-        og_image = config.SITE_ORIGIN.rstrip("/") + "/assets/img/og.jpg"
         canonical = public_url(config.SITE_ORIGIN, directory)
-    font = "ibm-plex-sans-arabic-400.woff2" if lang == "ar" else "ibm-plex-sans-400.woff2"
-    font_href = asset(from_dir, f"assets/fonts/{font}")
     locale = "ar_SA" if lang == "ar" else "en_US"
     alt_locale = "en_US" if lang == "ar" else "ar_SA"
     og_alt = (
-        "صورة تعبيرية لأفق الرياض. ليست مقراً لشركة BioSAND."
+        "BioSAND. حلزون حمض نووي بلوري في مختبر مضيء. صورة تعبيرية، ليست مقراً للشركة."
         if lang == "ar"
-        else "Illustrative view of Riyadh. Not BioSAND premises."
+        else "BioSAND. A crystal DNA helix in a bright laboratory. Illustrative image, not company premises."
+    )
+    font_names = ["noto-kufi-arabic.woff2", "noto-sans-arabic.woff2", "plus-jakarta-sans.woff2"] if lang == "ar" else ["plus-jakarta-sans.woff2", "noto-sans-arabic.woff2"]
+    font_links = "\n".join(
+        f'<link rel="preload" href="{asset(from_dir, "assets/fonts/" + name)}" as="font" type="font/woff2" crossorigin>'
+        for name in font_names
     )
     icons = {
         "svg": asset(from_dir, "favicon.svg"),
@@ -566,14 +588,11 @@ def head(page: dict, lang: str, from_dir: str, directory: str) -> str:
         "apple": asset(from_dir, "apple-touch-icon.png"),
     }
     css = asset(from_dir, "assets/css/site.css")
-    extra_font = ""
-    if lang == "ar":
-        extra_font = f'<link rel="preload" href="{asset(from_dir, "assets/fonts/ibm-plex-sans-arabic-latin-400.woff2")}" as="font" type="font/woff2" crossorigin>'
     return f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-<meta name="theme-color" content="#1C1C3A">
+<meta name="theme-color" content="#F7F6FF">
 <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="{esc(canonical)}">
 <link rel="alternate" hreflang="ar" href="{esc(ar_href)}">
@@ -597,8 +616,7 @@ def head(page: dict, lang: str, from_dir: str, directory: str) -> str:
 <link rel="icon" href="{icons["svg"]}" type="image/svg+xml">
 <link rel="icon" href="{icons["png"]}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{icons["apple"]}">
-<link rel="preload" href="{font_href}" as="font" type="font/woff2" crossorigin>
-{extra_font}
+{font_links}
 <link rel="stylesheet" href="{css}">
 {json_ld(page, lang, directory)}"""
 
@@ -614,6 +632,8 @@ def render_page(page: dict, lang: str) -> str:
 {head(page, lang, directory, directory)}
 </head>
 <body>
+{reveal_boot()}
+{ambience()}
 {header(page, lang, directory)}
 <main id="main" tabindex="-1">
 {page_head(page, lang, directory)}
@@ -624,6 +644,28 @@ def render_page(page: dict, lang: str) -> str:
 </body>
 </html>
 """
+
+
+def ambience() -> str:
+    return (
+        '<div class="ambience" aria-hidden="true">'
+        '<span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span>'
+        "</div>"
+    )
+
+
+def reveal_boot() -> str:
+    return """<script>
+(function () {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.documentElement.classList.add("motion");
+  window.setTimeout(function () {
+    if (!document.documentElement.hasAttribute("data-reveal")) {
+      document.documentElement.classList.remove("motion");
+    }
+  }, 1600);
+})();
+</script>"""
 
 
 def render_404() -> str:
@@ -639,6 +681,7 @@ def render_404() -> str:
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
+{ambience()}
 <main id="main" class="missing">
   <div class="wrap">
     <p class="page-kicker">BioSAND</p>

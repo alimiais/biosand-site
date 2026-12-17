@@ -4,6 +4,7 @@
 
   function setOpen(open) {
     nav.classList.toggle("is-open", open);
+    document.body.classList.toggle("nav-open", open);
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
     var label = toggle.querySelector(".visually-hidden");
     if (label) {
@@ -27,6 +28,8 @@
       setOpen(false);
     });
   }
+
+  reveal();
 
   var form = document.getElementById("contact-form");
   if (!form) return;
@@ -72,4 +75,49 @@
     status.hidden = false;
     status.textContent = form.getAttribute("data-pending");
   });
+
+  function reveal() {
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) return;
+    document.documentElement.setAttribute("data-reveal", "on");
+    var nodes = document.querySelectorAll([
+      ".hero-copy",
+      ".hero-figure",
+      ".page-head .wrap > *",
+      ".section .wrap > h2",
+      ".section .wrap > .lede",
+      ".section .wrap > p",
+      ".stack > *",
+      ".card",
+      ".offer",
+      ".principle",
+      ".quote",
+      ".stage",
+      ".split > .shot",
+      ".note",
+      ".band .wrap > *",
+      ".contact-grid > *",
+      ".footer-grid > *",
+      ".legal-section",
+      ".related-list"
+    ].join(","));
+    var seen = [];
+    for (var i = 0; i < nodes.length; i++) {
+      if (seen.indexOf(nodes[i]) === -1) seen.push(nodes[i]);
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.14, rootMargin: "0px 0px -8% 0px" });
+    seen.forEach(function (node) {
+      var parent = node.parentElement;
+      var index = parent ? Array.prototype.indexOf.call(parent.children, node) : 0;
+      node.classList.add("rv");
+      node.style.setProperty("--d", String(index < 0 ? 0 : index));
+      observer.observe(node);
+    });
+  }
 })();

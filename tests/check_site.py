@@ -120,7 +120,7 @@ def main() -> int:
         for external in re.findall(r"https?://[^\"'\s]+", text):
             if external.startswith("https://schema.org"):
                 continue
-            if external == "https://alimiais.github.io/biosand-site/assets/img/og-cover.jpg":
+            if external == "https://alimiais.github.io/biosand-site/assets/img/og-cover-v2.jpg":
                 continue
             raise AssertionError(f"Unexpected external URL {external} in {path.relative_to(DIST)}")
 
@@ -215,19 +215,21 @@ def main() -> int:
     gensand_html = gensand.read_text(encoding="utf-8")
     if "lab.webp" not in gensand_html:
         raise AssertionError("GenSAND should show the laboratory photograph")
-    if "helix.webp" not in home:
-        raise AssertionError("Home hero should use the helix photograph")
-    og = "https://alimiais.github.io/biosand-site/assets/img/og-cover.jpg"
+    if "hq.webp" not in home:
+        raise AssertionError("Home hero should use the virtual headquarters photograph")
+    if "تصور معماري" not in home:
+        raise AssertionError("Home should label the headquarters image as an architectural concept")
+    og = "https://alimiais.github.io/biosand-site/assets/img/og-cover-v2.jpg"
     for path in content_pages:
         text = pages[path][1]
         if og not in text or 'property="og:image:width" content="1200"' not in text:
             raise AssertionError(f"Missing the social preview image on {path.relative_to(DIST)}")
         if 'name="twitter:card" content="summary_large_image"' not in text:
             raise AssertionError(f"Missing the large Twitter card on {path.relative_to(DIST)}")
-    cover = DIST / "assets" / "img" / "og-cover.jpg"
+    cover = DIST / "assets" / "img" / "og-cover-v2.jpg"
     width, height = jpeg_size(cover)
     if (width, height) != (1200, 630):
-        raise AssertionError(f"og-cover.jpg is {width}x{height}, expected 1200x630")
+        raise AssertionError(f"og-cover-v2.jpg is {width}x{height}, expected 1200x630")
     css = (DIST / "assets" / "css" / "site.css").read_text(encoding="utf-8")
     for banned in ("#04161a", "#2ee6b6", "#52d6ff", "#e6bb6a", "#13b894", "#0d3b3a"):
         if banned in css.lower():
@@ -235,6 +237,15 @@ def main() -> int:
     font = DIST / "assets" / "fonts" / "ibm-plex-sans-arabic-400.woff2"
     if font.read_bytes()[:4] != b"wOF2":
         raise AssertionError("Arabic font is not woff2")
+    if re.search(r"\.rv\b[^{]*\{[^}]*opacity\s*:\s*0", css):
+        raise AssertionError("Scroll reveal still hides content at opacity 0")
+    if "logos/biosand-dark.webp" not in home or "logos/biosand-light.webp" not in home:
+        raise AssertionError("Home is missing an official BioSAND lockup")
+    if "logos/gensand-dark.webp" not in gensand_html or "logos/gensand-light.webp" not in gensand_html:
+        raise AssertionError("GenSAND page is missing its lockup")
+    about = (DIST / "about" / "index.html").read_text(encoding="utf-8")
+    if "hq.webp" not in about or "riyadh.webp" not in about:
+        raise AssertionError("About should show the headquarters concept and the Riyadh skyline")
     print(f"Checked {len(content_pages)} content pages")
     return 0
 

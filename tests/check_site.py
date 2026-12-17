@@ -281,6 +281,34 @@ def main() -> int:
     about = (DIST / "about" / "index.html").read_text(encoding="utf-8")
     if "hq.webp" not in about or "riyadh.webp" not in about:
         raise AssertionError("About should show the headquarters concept and the Riyadh skyline")
+    # Light / Dark appearance switch inside the navigation menu, dark theme, and logo swap.
+    js = (DIST / "assets" / "js" / "site.js").read_text(encoding="utf-8")
+    for needle in ('[data-theme="dark"]', ".theme-switch", '.theme-option[aria-pressed="true"]',
+                   "rgba(13, 13, 34, 0.78)", "background: #13132e;", ".logo-for-dark { display: none; }",
+                   'html[data-theme="dark"] .logo-for-dark { display: block; }'):
+        if needle not in css:
+            raise AssertionError(f"Theme CSS is missing {needle}")
+    if "biosand-theme" not in js or "data-theme-choice" not in js:
+        raise AssertionError("Theme script is missing from site.js")
+    for path in content_pages:
+        text = pages[path][1]
+        lang = "en" if path.relative_to(DIST).parts[0] == "en" else "ar"
+        light_label, dark_label = ("Light", "Dark") if lang == "en" else ("فاتح", "داكن")
+        nav_html = text.split('id="site-nav"', 1)[1].split("</nav>", 1)[0] if 'id="site-nav"' in text else ""
+        if 'class="theme-switch"' not in nav_html:
+            raise AssertionError(f"Theme switch is not inside the navigation menu on {path.relative_to(DIST)}")
+        if 'data-theme-choice="light"' not in nav_html or 'data-theme-choice="dark"' not in nav_html:
+            raise AssertionError(f"Theme switch options missing on {path.relative_to(DIST)}")
+        if f"<span>{light_label}</span>" not in nav_html or f"<span>{dark_label}</span>" not in nav_html:
+            raise AssertionError(f"Theme switch labels wrong on {path.relative_to(DIST)}")
+        head_html = text.split("</head>", 1)[0]
+        if "biosand-theme" not in head_html or head_html.index("biosand-theme") > head_html.index('rel="stylesheet"'):
+            raise AssertionError(f"Theme boot script must run before the stylesheet on {path.relative_to(DIST)}")
+        if "logo-for-light" not in text or "logo-for-dark" not in text:
+            raise AssertionError(f"Logo variants for dark mode missing on {path.relative_to(DIST)}")
+    missing = (DIST / "404.html").read_text(encoding="utf-8")
+    if "biosand-theme" not in missing:
+        raise AssertionError("404 page is missing the theme boot script")
     print(f"Checked {len(content_pages)} content pages")
     return 0
 

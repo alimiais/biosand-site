@@ -138,16 +138,31 @@ def png_size(path: Path) -> tuple[int, int]:
     return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
 
 
-def logo_picture(from_dir: str, stem: str, alt: str, class_name: str) -> str:
-    """WebP with a PNG fallback. Height is set in CSS so the mark is never stretched."""
+def logo_markup(from_dir: str, stem: str, alt: str, class_name: str, variant: str = "") -> str:
     width, height = png_size(LOGO_DIR / f"{stem}.png")
     prefix = asset(from_dir, "assets/img/logos/")
+    classes = f"{class_name} {variant}".strip()
     return (
-        f'<picture class="{class_name}">'
+        f'<picture class="{classes}">'
         f'<source srcset="{prefix}{stem}.webp" type="image/webp">'
         f'<img src="{prefix}{stem}.png" alt="{esc(alt)}" width="{width}" height="{height}">'
         "</picture>"
     )
+
+
+def logo_picture(from_dir: str, stem: str, alt: str, class_name: str) -> str:
+    """WebP with a PNG fallback. Height is set in CSS so the mark is never stretched.
+
+    Logos drawn for light backgrounds (``*-dark``) get a ``*-light`` twin that CSS shows in dark mode,
+    so the swap happens before first paint with no script and no flash.
+    """
+    if stem.endswith("-dark") and class_name in {"brand-logo", "card-logo", "division-logo"}:
+        light_stem = stem[: -len("-dark")] + "-light"
+        return (
+            logo_markup(from_dir, stem, alt, class_name, "logo-for-light")
+            + logo_markup(from_dir, light_stem, alt, class_name, "logo-for-dark")
+        )
+    return logo_markup(from_dir, stem, alt, class_name)
 
 
 def figure(from_dir: str, name: str, alt: str, caption: str, lang: str, eager: bool = False) -> str:
@@ -594,6 +609,10 @@ def header(page: dict, lang: str, from_dir: str) -> str:
     other = "en" if lang == "ar" else "ar"
     other_dir = page_dir(other, page["path"])
     home = href_to(from_dir, lang, "home")
+    if lang == "ar":
+        theme_group, theme_light, theme_dark = "المظهر", "فاتح", "داكن"
+    else:
+        theme_group, theme_light, theme_dark = "Appearance", "Light", "Dark"
     links = []
     for page_id, labels in NAV:
         current = ' aria-current="page"' if page_id == page["id"] else ""
@@ -609,6 +628,10 @@ def header(page: dict, lang: str, from_dir: str) -> str:
     <div class="header-end">
       <nav class="nav" id="site-nav" aria-label="{esc("التنقل الرئيسي" if lang == "ar" else "Primary")}">
         {"".join(links)}
+        <div class="theme-switch" role="group" aria-label="{esc(theme_group)}" data-theme-switch>
+          <button class="theme-option" type="button" data-theme-choice="light" aria-pressed="true"><svg class="theme-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg><span>{esc(theme_light)}</span></button>
+          <button class="theme-option" type="button" data-theme-choice="dark" aria-pressed="false"><svg class="theme-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"></path></svg><span>{esc(theme_dark)}</span></button>
+        </div>
       </nav>
       <div class="header-tools">
         <a class="lang" href="{rel_url(from_dir, other_dir)}" hreflang="{other}" lang="{ui["lang_code"]}">
@@ -724,6 +747,7 @@ def head(page: dict, lang: str, from_dir: str, directory: str) -> str:
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <meta name="theme-color" content="#F7F6FF">
+<script>(function(){{var t="light";try{{var s=localStorage.getItem("biosand-theme");if(s==="dark"||s==="light")t=s;}}catch(e){{}}document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#0D0D22":"#F7F6FF");}})();</script>
 <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="{esc(canonical)}">
 <link rel="alternate" hreflang="ar" href="{esc(ar_href)}">
@@ -796,6 +820,8 @@ def render_404() -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(ui_ar["missing_title"])} | BioSAND</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#F7F6FF">
+<script>(function(){{var t="light";try{{var s=localStorage.getItem("biosand-theme");if(s==="dark"||s==="light")t=s;}}catch(e){{}}document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#0D0D22":"#F7F6FF");}})();</script>
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>

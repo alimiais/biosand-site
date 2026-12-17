@@ -523,3 +523,39 @@
     if (auto && !motionQuery.matches) resumeFresh();
   }
 })();
+
+(function () {
+  var root = document.documentElement;
+  var KEY = "biosand-theme";
+  var buttons = document.querySelectorAll("[data-theme-choice]");
+  var meta = document.querySelector('meta[name="theme-color"]');
+
+  function current() {
+    return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+
+  function apply(theme) {
+    root.setAttribute("data-theme", theme);
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#0D0D22" : "#F7F6FF");
+    for (var i = 0; i < buttons.length; i++) {
+      var active = buttons[i].getAttribute("data-theme-choice") === theme;
+      buttons[i].setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
+
+  apply(current());
+
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener("click", function () {
+      var theme = this.getAttribute("data-theme-choice") === "dark" ? "dark" : "light";
+      apply(theme);
+      try { localStorage.setItem(KEY, theme); } catch (error) {}
+    });
+  }
+
+  window.addEventListener("storage", function (event) {
+    if (event.key === KEY && (event.newValue === "dark" || event.newValue === "light")) {
+      apply(event.newValue);
+    }
+  });
+})();

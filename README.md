@@ -54,9 +54,9 @@ python3 -m http.server -d dist 8000
 
 ## GitHub Pages
 
-The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds the site and deploys `dist/` with `actions/deploy-pages` on every push to `main`.
+The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds the site on every pull request. On a push to `main` it also uploads `dist/` and deploys it with `actions/deploy-pages`.
 
-In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. The project site is then served at `https://alimiais.github.io/biosand-site/`.
+In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions** before the first deploy. The project site is then served at `https://alimiais.github.io/biosand-site/`. The build does not call the Pages API, so a pull request can pass before that setting exists.
 
 ## Custom domain later
 

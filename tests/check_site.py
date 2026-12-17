@@ -78,7 +78,7 @@ def main() -> int:
     if (DIST / "CNAME").exists() or (ROOT / "CNAME").exists():
         raise AssertionError("CNAME must not be added in this version")
     workflow = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
-    for needle in ("actions/deploy-pages", "actions/upload-pages-artifact", "actions/configure-pages"):
+    for needle in ("actions/deploy-pages", "actions/upload-pages-artifact"):
         if needle not in workflow:
             raise AssertionError(f"Workflow is missing {needle}")
 

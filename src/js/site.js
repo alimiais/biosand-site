@@ -576,3 +576,52 @@
     }
   });
 })();
+
+(function () {
+  var box = document.querySelector("[data-dna-lottie]");
+  var nav = document.getElementById("site-nav");
+  if (!box || !nav || !window.MutationObserver) return;
+  var mobile = window.matchMedia("(max-width: 959px)");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var anim = null;
+  var loading = false;
+
+  function sync() {
+    if (!anim) return;
+    if (reduce.matches) {
+      anim.goToAndStop(0, true);
+      return;
+    }
+    if (nav.classList.contains("is-open") && mobile.matches) anim.play();
+    else anim.pause();
+  }
+
+  function start() {
+    if (anim || loading || !mobile.matches) return;
+    loading = true;
+    var script = document.createElement("script");
+    script.src = box.getAttribute("data-lib");
+    script.onload = function () {
+      if (!window.lottie) return;
+      anim = window.lottie.loadAnimation({
+        container: box,
+        renderer: "svg",
+        loop: true,
+        autoplay: false,
+        path: box.getAttribute("data-src")
+      });
+      anim.addEventListener("DOMLoaded", function () {
+        box.classList.add("is-ready");
+        sync();
+      });
+    };
+    document.head.appendChild(script);
+  }
+
+  new MutationObserver(function () {
+    if (nav.classList.contains("is-open")) start();
+    sync();
+  }).observe(nav, { attributes: true, attributeFilter: ["class"] });
+
+  if (reduce.addEventListener) reduce.addEventListener("change", sync);
+})();

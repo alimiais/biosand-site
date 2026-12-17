@@ -640,6 +640,7 @@ def header(page: dict, lang: str, from_dir: str) -> str:
         <div class="drawer-foot">
           <button class="theme-toggle" type="button" data-theme-toggle><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"></path></svg><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path></svg><span class="theme-label theme-label-dark">{esc(theme_dark)}</span><span class="theme-label theme-label-light">{esc(theme_light)}</span></button>
         </div>
+        <div class="drawer-dna" data-dna-lottie data-lib="{asset(from_dir, "assets/js/lottie_light.min.js")}" data-src="{asset(from_dir, "assets/img/dna-lottie.json")}" aria-hidden="true"></div>
       </nav>
       <div class="header-tools">
         <a class="lang" href="{rel_url(from_dir, other_dir)}" hreflang="{other}" lang="{ui["lang_code"]}">
